@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+#
+# ghstat - print GitHub public repo count for a user
+#
+# Usage: ghstat <github-username>
+
+set -euo pipefail
+
+usage() {
+    cat <<USAGE
+Usage: ghstat <github-username>
+
+Prints the number of public repositories for the given GitHub user.
+
+Requires: gh (authenticated), jq
+USAGE
+}
+
+main() {
+    if [[ $# -ne 1 ]] || [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
+        usage
+        if [[ $# -eq 1 ]]; then
+            exit 0
+        else
+            exit 1
+        fi
+    fi
+
+    local user="$1"
+
+    for cmd in gh jq; do
+        if ! command -v "$cmd" >/dev/null 2>&1; then
+            echo "error: required command '$cmd' not found on PATH" >&2
+            exit 127
+        fi
+    done
+
+    local count
+    count=$(gh api "users/${user}" --jq '.public_repos')
+
+    echo "${user} has ${count} public repositories."
+}
+
+main "$@"
